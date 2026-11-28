@@ -37,7 +37,9 @@
       check('real bridge propagates write conflicts',conflict);
       await FolioSchool.refresh('courses');await FolioAcademicUI.refresh('grades');await FolioSchool.refresh('exams');
       await FolioRelationships.ready;
-      homeworkState.items=[{id:'ios-qa-future',title:'实验报告 · 模拟电路',course:'夹具数学',source:'personal',kind:'homework',queued:true,completed:false,deadline:'2026-11-20',manualDate:true,mountDate:'2026-11-18',mountedOn:null},{id:'ios-qa-mounted',title:'复习实验原理',course:'夹具数学',source:'personal',kind:'homework',queued:true,manualDate:true,mountDate:homeworkState.today,mountedOn:homeworkState.today}];commit();
+      const today=homeworkState.today;
+      const mountDate=FolioTodo.addDays(today,2),deadline=FolioTodo.addDays(today,4);
+      homeworkState.items=[{id:'ios-qa-future',title:'实验报告 · 模拟电路',course:'夹具数学',source:'personal',kind:'homework',queued:true,completed:false,deadline,manualDate:true,mountDate,mountedOn:null},{id:'ios-qa-mounted',title:'复习实验原理',course:'夹具数学',source:'personal',kind:'homework',queued:true,manualDate:true,mountDate:today,mountedOn:today}];commit();
       check('original art components occupy four slots',FolioWorkbench.getLayout().length===4&&document.querySelectorAll('.workbench-slot svg').length>=4);
       check('school fixture populates courses',FolioCourses.semesters.some(t=>t.courses.length>0));
       check('original menu and all validation pages exist',['home','workbench','calendar','timetable','courses','exams','grades','relationships','settings'].every(p=>previewScreens[p]));
@@ -68,7 +70,8 @@
       check('desk undo restores incoming paper',!homeworkState.items.find(i=>i.id==='ios-qa-future').mountedOn);
       showPreviewScreen('home',{focus:false});
       const conversation=FolioChat.conversation(FolioChatUI.state());
-      await FolioAgentRuntime.execute('draft_change',{operation:'create_homework',fields:{title:'iOS验证 · 习题整理',deadline:'2026-11-20'}},conversation,'ios-qa-draft','添加测试作业');
+      const deadline=FolioTodo.addDays(homeworkState.today,4);
+      await FolioAgentRuntime.execute('draft_change',{operation:'create_homework',fields:{title:'iOS验证 · 习题整理',deadline}},conversation,'ios-qa-draft','添加测试作业');
       const proposal=conversation.proposals.at(-1);FolioChatUI.openProposal(conversation,proposal);await stable();
       check('original AI confirmation is visible',document.querySelector('.chat-proposal-form')?.getClientRects().length>0);
       check('draft remains uncommitted',!homeworkState.items.some(i=>i.id==='chat-'+proposal.id));

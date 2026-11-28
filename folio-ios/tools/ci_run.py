@@ -40,7 +40,7 @@ if not choices: raise RuntimeError('No installed iPhone simulator; inspect runne
 # Xcode's SDK/runtime pair, rather than blindly choosing the largest OS number.
 matched=[d for d in choices if d['runtime'].split('.iOS-')[-1].replace('-','.')==sdk]
 if matched:choices=matched
-preferences = ['iPhone SE (3rd generation)','iPhone 16e','iPhone 16','iPhone 15'] if args.size=='compact' else ['iPhone 16 Pro','iPhone 17 Pro','iPhone 16 Pro Max','iPhone 15 Pro']
+preferences = ['iPhone SE (3rd generation)','iPhone 17e','iPhone 16e','iPhone 16','iPhone 15'] if args.size=='compact' else ['iPhone 18 Pro','iPhone 17 Pro','iPhone 16 Pro','iPhone 16 Pro Max','iPhone 15 Pro']
 device=None
 for name in preferences:
     matches=[d for d in choices if d['name']==name]

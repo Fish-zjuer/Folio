@@ -1,5 +1,15 @@
 # Folio iOS · 原网页宿主与设备测试包
 
+## 本机运行 0.1.0（build 3）
+
+用 Xcode 打开 `Folio.xcodeproj`，选择 `Folio` 和一台 iPhone 模拟器，按 ⌘R。Xcode 27 会在 Device Hub 中显示模拟器界面。模拟器运行无需 Apple Developer Program 会员。
+
+首次解压源码或更新网页资产后，在本目录运行 `python3 tools/prepare_assets.py` 和 `swift tools/render_icon.swift`。如果刚运行过模拟器回归测试，请先移出生成的 `Generated/QA` 目录，再准备日常运行的资源。
+
+0.1.0（build 3）沿用 Android 版界面和资源，并为 iOS 的本地偏好设置添加了隐私清单。Release 构建在 iPhone Air 模拟器上启动，iPhone 18 Pro 模拟器上通过 83 项网页检查、32 项原生检查及键盘、菜单和横滑交互测试。两台模拟器均运行 iOS 27.2，学校正式账号、真实模型和 iPhone 硬件尚待验证。
+
+## 工程来源
+
 这一阶段验证「现有网页能否在 iOS 原样承载」，不重画页面。Swift/UIKit + WKWebView 加载 `../folio-prototype` 的同一份 HTML/CSS/JS/SVG。`prepare_assets.py` 与 Android 使用同一份资源清单，逐字节复制并核验实际 `.app` 中的资源。网页与 Android 源码不受本工程修改。
 
 2026-10-27：iPhone SE（第三代）和 iPhone 16 Pro 的真实 iOS18.5 模拟器已通过页面及 UIKit 交互验证，各79项网页检查、19张页面截图和4张全机交互截图。具体提交、CI结果与限制见[验证记录](VALIDATION-2026-10-27.md)。
