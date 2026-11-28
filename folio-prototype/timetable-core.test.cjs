@@ -17,6 +17,15 @@ test('重叠课程合并，首尾相接不算冲突，输入数据不被改变',
   assert.deepEqual([groups[0].start,groups[0].end],[480,575]);assert.equal(JSON.stringify(entries),copy);
   assert.throws(()=>T.groups([{startMinute:600,endMinute:590}]),/无效/);
 });
+test('课表接受截止时刻，碰到课程或同一时刻的截止项时可以逐条查看',()=>{
+  const course={id:'course',kind:'course',startMinute:600,endMinute:645};
+  const deadline=(id,minute)=>({id,kind:'deadline',startMinute:minute,endMinute:minute});
+  const entries=[deadline('at-end',645),deadline('at-start',600),deadline('inside',620),course,deadline('same-time',645),deadline('later',700)];
+  const groups=T.groups(entries);
+  assert.deepEqual(groups.map(group=>group.entries.map(entry=>entry.id)),[['course','at-start','inside'],['at-end','same-time'],['later']]);
+  assert.deepEqual(groups.map(({start,end})=>[start,end]),[[600,645],[645,645],[700,700]]);
+  assert.throws(()=>T.groups([{...course,endMinute:course.startMinute}]),/无效/);
+});
 test('十五节按页面可用高度缩放，真实时刻仍单调且最后一节不越出页面',()=>{
   const pairs=require('./backend-core.js').defaultTimes;
   for(const height of [300,420,580,720]){

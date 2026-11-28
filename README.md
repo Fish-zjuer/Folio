@@ -10,6 +10,10 @@
 
 修复测试包 **0.23-test.16（2026-10-26，内部版本118）** 已修复 [#1 待贴作业无法提前挂上](https://github.com/Fish-zjuer/Folio/issues/1) 与 [#2 拖便签同时带动翻页](https://github.com/Fish-zjuer/Folio/issues/2)。原签名覆盖安装，下载见 [测试版 Release](https://github.com/Fish-zjuer/Folio/releases/tag/v0.23-test.16)；修改与验证见 [说明](folio-android/RELEASE-0.23-test.16.md)。稳定版仍为上方v1.0.1。
 
+Android 测试包 **0.23-test.17** 修复成绩按住预览意外显示待揭晓成绩、关系网初始位置偏移与周课表右侧缺列。原签名可覆盖安装。[下载测试版](https://github.com/Fish-zjuer/Folio/releases/tag/v0.23-test.17) · [变更与验证](folio-android/RELEASE-0.23-test.17.md)
+
+iOS 实验测试包 **0.1.0 build 3** 为 arm64 未签名 IPA，供个人自签。发行包含安装说明、对应源码和校验文件。[下载 iOS 自签测试包](https://github.com/Fish-zjuer/Folio/releases/tag/ios-v0.1.0-test.3)
+
 ## 许可与署名
 
 - 代码：**GPL-3.0-only**，见 [LICENSE](LICENSE)。

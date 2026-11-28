@@ -1040,12 +1040,13 @@ button.heatmap-cell:hover .heatmap-square { filter: brightness(.9); }
 .timetable-period strong { font-family: var(--font-serif); font-size: 13px; font-weight: 600; }
 .timetable-period span { font-size: 8px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .timetable-course-block { position: absolute; left: 2px; right: 2px; display: flex; flex-direction: column; gap: 4px; padding: 6px 4px; min-width: 0; overflow: hidden; border: 0; border-radius: 7px; background: color-mix(in srgb,var(--course-color) 22%,#FAF9F5); text-align: left; cursor: pointer; }
+.timetable-deadline-block { position: absolute; inset-inline: 2px; z-index: 1; padding: 0 2px; overflow: hidden; border: 0; border-radius: 5px; background: var(--bg-subtle); color: var(--accent-brand); font-size: 9px; font-variant-numeric: tabular-nums; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
 .timetable-course-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--title-lines); line-clamp: var(--title-lines); overflow: hidden; overflow-wrap: anywhere; color: var(--text-primary); font-size: 11px; font-weight: 400; line-height: 15px; }
 .timetable-course-room { margin-top: auto; flex: 0 0 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 8px; color: color-mix(in srgb,var(--course-color) 65%,#37352F); }
 .timetable-empty { position: absolute; top: 100px; left: 30px; right: 0; text-align: center; font-family: var(--font-serif); font-size: 16px; color: var(--text-secondary); }
 .timetable-conflicts { display: grid; gap: 8px; }
 .timetable-conflict-choice { border: 0; border-radius: 12px; background: var(--bg-subtle); padding: 12px; text-align: left; font-size: 14px; cursor: pointer; }
-:where(.schedule-view-tabs button,.timetable-day,.timetable-course-block,.timetable-conflict-choice):focus-visible { outline: 1px solid var(--text-secondary); outline-offset: -1px; }
+:where(.schedule-view-tabs button,.timetable-day,.timetable-course-block,.timetable-deadline-block,.timetable-conflict-choice):focus-visible { outline: 1px solid var(--text-secondary); outline-offset: -1px; }
 @media (prefers-reduced-motion: reduce) { .schedule-panels { transition: none; } }
 
 /* 考试：纸媒式日期索引，复用课程页的白色容器和暖灰信息层级。 */

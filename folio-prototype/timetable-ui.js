@@ -9,11 +9,15 @@ let timetableScale=FolioTimetable.scale();
 function timetableRoom(room) {return room.replace("玉泉新桥门乒乓球房","乒乓球房").replace("玉泉教 ","教").replace("电气实验楼 ","实验").replaceAll(" ","");}
 const timetableMinute=clock=>Number(clock.slice(0,2))*60+Number(clock.slice(3));
 const defaultTimetableTimes=[["08:00","08:45"],["08:50","09:35"],["10:00","10:45"],["10:50","11:35"],["11:40","12:25"],["13:25","14:10"],["14:15","15:00"],["15:05","15:50"],["16:15","17:00"],["17:05","17:50"],["18:50","19:35"],["19:40","20:25"],["20:30","21:15"]];
+function timetableEntryTime(entry) {
+  const start=calendarClock(entry.startMinute);
+  return entry.kind==="deadline"?`${start} 截止`:`${start}–${calendarClock(entry.endMinute)}`;
+}
 function openTimetableGroup(group,origin) {
   if(group.entries.length===1) {openCalendarEvent(group.entries[0],origin);return;}
   openHomeworkSheet("这些安排时间重叠",origin);
   const choices=make("div","timetable-conflicts");
-  group.entries.forEach(entry=>choices.append(action(`${entry.title} · ${calendarClock(entry.startMinute)}–${calendarClock(entry.endMinute)}`,
+  group.entries.forEach(entry=>choices.append(action(`${entry.title} · ${timetableEntryTime(entry)}`,
     ()=>openCalendarEvent(entry,origin),"timetable-conflict-choice")));
   homeworkBody.append(choices);
 }
@@ -28,7 +32,9 @@ function renderTimetable() {
   let pending=document.getElementById("timetable-untimed");if(!pending){pending=make("section","timetable-untimed");pending.id="timetable-untimed";timetableScroll.append(pending);}pending.replaceChildren();
   for(let day=0;day<7;day++){const date=calendarAddDays(timetableMonday,day);for(const e of FolioQueue.calendarEntries(FolioTodo.materialize(structuredClone(homeworkState.items),date),"timetable").filter(e=>e.kind==="day"&&e.date===date))pending.append(action(`${shortDate(date)} · ${e.title} · 时间待定`,event=>openCalendarEvent(e,event.currentTarget),"small-action"));}pending.hidden=!pending.children.length;
   const dayEntries=Array.from({length:7},(_,day)=>{const date=calendarAddDays(timetableMonday,day);
-    return FolioCalendar.dayEntries(calendarCourses(date,"timetable"),date).filter(entry=>entry.endMinute>rangeStart&&entry.startMinute<rangeEnd);});
+    return FolioCalendar.dayEntries(calendarCourses(date,"timetable"),date).filter(entry=>entry.kind==="deadline"
+      ? !entry.allDay&&entry.startMinute>=rangeStart&&entry.startMinute<=rangeEnd
+      : entry.endMinute>rangeStart&&entry.startMinute<rangeEnd);});
   try{timetableScale=FolioTimetable.scale(configuredTimes,fit);}
   catch{timetableScale=FolioTimetable.scale(defaultTimetableTimes,fit);}
   timetableScroll.classList.toggle("is-tight",tight);
@@ -63,13 +69,27 @@ function renderTimetable() {
     const entries=dayEntries[day];total+=entries.length;
     FolioTimetable.groups(entries).forEach(group=>{
       const entry=group.entries[0],top=timetableScale.at(group.start),height=timetableScale.at(group.end)-top;
-      const block=action("",event=>openTimetableGroup(group,event.currentTarget),"timetable-course-block");
+      const onSelect=event=>openTimetableGroup(group,event.currentTarget);
+      if(group.start===group.end) {
+        const label=group.entries.map(e=>`${e.title} · ${timetableEntryTime(e)}`).join("；");
+        const count=group.entries.length;
+        const marker=action(count===1?calendarClock(group.start):`${calendarClock(group.start)} +${count-1}`,onSelect,"timetable-deadline-block");
+        const markerHeight=Math.min(16,timetableScale.height);
+        marker.style.height=`${markerHeight}px`;
+        marker.style.top=`${Math.max(0,Math.min(top-markerHeight/2,timetableScale.height-markerHeight))}px`;
+        marker.title=label;marker.setAttribute("aria-label",`${shortDate(date)}，${label}`);
+        column.append(marker);
+        return;
+      }
+      const block=action("",onSelect,"timetable-course-block");
       block.style.top=`${top+1}px`;block.style.height=`${Math.max(1,height-2)}px`;
       const rule=group.entries.length===1&&entry.kind==="course"?FolioCourses.patternLabel(entry.session):"",showRule=rule&&rule!=="每周";
       block.style.setProperty("--course-color",entry.color||"#8DABA0");block.style.setProperty("--title-lines",String(Math.max(1,Math.min(4,Math.floor((height-(showRule?32:22))/15)))));
       const title=group.entries.length===1 ? entry.title : `${entry.title} +${group.entries.length-1}`;
       block.title=title;block.append(make("span","timetable-course-name",title));if(showRule)block.append(make("span","timetable-course-rule",entry.session.customRepeat?"指定周":rule));block.append(make("span","timetable-course-room",group.entries.length===1 ? timetableRoom(entry.room||entry.location||"地点未填") : "时间重叠"));
-      block.setAttribute("aria-label",group.entries.map(e=>`${shortDate(date)}，${e.title}，${calendarClock(e.startMinute)}至${calendarClock(e.endMinute)}，${e.room||e.location||"地点未填"}${e.kind==="course"?`，${FolioCourses.ruleLabel(e.session,calendarSemester)}`:"，事项"}`).join("；"));
+      block.setAttribute("aria-label",group.entries.map(e=>e.kind==="deadline"
+        ? `${shortDate(date)}，${e.title}，${timetableEntryTime(e)}`
+        : `${shortDate(date)}，${e.title}，${calendarClock(e.startMinute)}至${calendarClock(e.endMinute)}，${e.room||e.location||"地点未填"}${e.kind==="course"?`，${FolioCourses.ruleLabel(e.session,calendarSemester)}`:"，事项"}`).join("；"));
       const goals=group.entries.filter(e=>e.kind==="course").map(e=>window.FolioGoalUI?.label(calendarSemester.id,e.courseId)).filter(Boolean);if(goals.length){block.classList.add("has-goal-reminder");block.title=goals.join("；");block.setAttribute("aria-label",`${block.getAttribute("aria-label")}，${goals.join("；")}`);}
       column.append(block);
     });
@@ -80,7 +100,7 @@ function renderTimetable() {
 }
 function updateTimetableOverflow() {
   const region=timetableScroll.getBoundingClientRect();
-  const count=[...timetableGrid.querySelectorAll(".timetable-course-block")].filter(block=>block.getBoundingClientRect().bottom>region.bottom+1).length;
+  const count=[...timetableGrid.querySelectorAll(".timetable-course-block,.timetable-deadline-block")].filter(block=>block.getBoundingClientRect().bottom>region.bottom+1).length;
   const more=document.getElementById("timetable-more");more.textContent=count ? "下方还有安排 ↓" : "";
   more.style.visibility=count ? "visible" : "hidden";more.disabled=!count;
 }

@@ -44,12 +44,16 @@
   }
   function groups(entries) {
     const result=[];
-    entries.slice().sort((a,b)=>a.startMinute-b.startMinute||a.endMinute-b.endMinute).forEach(entry=>{
-      if(entry.endMinute<=entry.startMinute) throw new Error("无效课程时段");
+    const isPoint=entry=>entry.kind==="deadline"&&entry.startMinute===entry.endMinute;
+    const sorted=entries.slice().sort((a,b)=>a.startMinute-b.startMinute||Number(isPoint(a))-Number(isPoint(b))||a.endMinute-b.endMinute);
+    for(const entry of sorted) {
+      const {startMinute:start,endMinute:end}=entry;
+      if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start&&!isPoint(entry)) throw new Error("无效课程时段");
       const previous=result.at(-1);
-      if(previous&&entry.startMinute<previous.end) {previous.entries.push(entry);previous.end=Math.max(previous.end,entry.endMinute);}
-      else result.push({start:entry.startMinute,end:entry.endMinute,entries:[entry]});
-    });
+      if(previous&&(start<previous.end||isPoint(entry)&&start===previous.start)) {
+        previous.entries.push(entry);previous.end=Math.max(previous.end,end);
+      } else result.push({start,end,entries:[entry]});
+    }
     return result;
   }
   const api={scale,groups};
