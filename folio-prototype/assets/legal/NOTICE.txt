@@ -34,6 +34,10 @@ Folio 的原始界面、交互、文案、图形与视觉设计由 **Fish** 主�
 
 - 学校协议部分参考/改编自 **Celechron**（GPL-3.0），声明见 `assets/licenses/Celechron-GPL-3.0.txt`。
 - **JetBrains Mono** 字体以 SIL Open Font License 1.1 授权，见 `assets/fonts/JetBrainsMono-OFL.txt`。
+- **Newsreader** 随包使用 SIL Open Font License 1.1，见 `assets/fonts/Newsreader-OFL.txt`。
+- **Plus Jakarta Sans** 随包使用 SIL Open Font License 1.1，见 `assets/fonts/PlusJakartaSans-OFL.txt`。
+- **Noto Sans SC** 随包使用 SIL Open Font License 1.1，见 `assets/fonts/NotoSansSC-OFL.txt`。
+- **Noto Serif SC** 随包使用 SIL Open Font License 1.1，见 `assets/fonts/NotoSerifSC-OFL.txt`。
 - 天气、资讯、学校系统与 AI 模型由各自服务提供，适用其自身条款；Folio 不主张这些服务或数据的所有权。
 
 ## 6. 贡献

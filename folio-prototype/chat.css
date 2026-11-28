@@ -41,7 +41,7 @@
 .chat-markdown table { width:100%;border-collapse:collapse;font-size:.85em; }
 .chat-markdown th,.chat-markdown td { border-bottom:1px solid var(--border-subtle);text-align:left;padding:7px 9px; }
 .chat-message.assistant { padding-inline:8px; }
-.chat-progress { --process-ink:#92938D;--process-heading:#7F837B;--process-tool:#A9826E;color:var(--process-ink);font:14px/1.7 "PingFang SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;margin:0 2px 16px;min-width:0; }
+.chat-progress { --process-ink:#92938D;--process-heading:#7F837B;--process-tool:#A9826E;color:var(--process-ink);font:14px/1.7 var(--font-sans);margin:0 2px 16px;min-width:0; }
 .chat-progress-summary { display:grid;grid-template-columns:28px minmax(0,1fr) auto 20px;align-items:center;column-gap:8px;cursor:pointer;min-width:0;list-style:none;padding:5px 0; }
 .chat-progress-summary::-webkit-details-marker { display:none; }
 .chat-progress-summary>svg:first-child { flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4; }

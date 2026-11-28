@@ -923,7 +923,7 @@ button.heatmap-cell:hover .heatmap-square { filter: brightness(.9); }
 /* 课程目录：纸媒标题、学分构成与紧凑书目行。 */
 @font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/JetBrainsMono-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 .course-list-tools { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; padding: 22px var(--phone-inset) 20px; }
-.course-semester { display: inline-flex; align-items: center; justify-self: start; gap: 8px; min-width: 0; padding: 0; border: 0; background: none; font-family: "Noto Serif SC", "Songti SC", Georgia, serif; font-size: 20px; font-weight: 600; line-height: 1.5; color: #141413; cursor: pointer; }
+.course-semester { display: inline-flex; align-items: center; justify-self: start; gap: 8px; min-width: 0; padding: 0; border: 0; background: none; font-family: var(--font-serif); font-size: 20px; font-weight: 600; line-height: 1.5; color: #141413; cursor: pointer; }
 .course-semester-years { font-family: inherit; font-size: inherit; font-variant-numeric: lining-nums; letter-spacing: 0; }
 .course-semester svg { width: 16px; height: 16px; flex: 0 0 16px; }
 .course-sample { align-self: center; font-size: 11px; color: var(--text-muted); }
@@ -970,7 +970,7 @@ button.heatmap-cell:hover .heatmap-square { filter: brightness(.9); }
 .course-list[data-layout="grid"] > li::before { display: none; }
 .course-list[data-layout="grid"] .course-list-row { position: relative; height: 100%; grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto 1fr; gap: 5px; align-items: start; padding: 10px; }
 .course-list[data-layout="grid"] .course-list-copy { display: contents; }
-.course-list[data-layout="grid"] .course-list-name { grid-column: 1; grid-row: 1; display: block; padding-right: 36px; font-family: "Noto Serif SC", "Songti SC", Georgia, serif; font-weight: 600; line-height: 23px; text-align: left; }
+.course-list[data-layout="grid"] .course-list-name { grid-column: 1; grid-row: 1; display: block; padding-right: 36px; font-family: var(--font-serif); font-weight: 600; line-height: 23px; text-align: left; }
 .course-list[data-layout="grid"] .course-list-teacher { grid-column: 1; grid-row: 2; font-size: 13px; line-height: 18px; white-space: normal; overflow-wrap: anywhere; }
 .course-list[data-layout="grid"] .course-teacher-divider { display: none; }
 .course-list[data-layout="grid"] .course-list-credit { position: absolute; grid-column: auto; grid-row: auto; top: 8px; right: 8px; display: block; width: 30px; height: 30px; }
@@ -1052,11 +1052,11 @@ button.heatmap-cell:hover .heatmap-square { filter: brightness(.9); }
 /* 考试：纸媒式日期索引，复用课程页的白色容器和暖灰信息层级。 */
 .exams-scroll { padding-top: 22px; }
 .exam-term-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-.exam-term-heading h2 { margin: 0; font-family: "Noto Serif SC","Songti SC",Georgia,serif; font-size: 20px; font-weight: 600; line-height: 1.5; }
+.exam-term-heading h2 { margin: 0; font-family: var(--font-serif); font-size: 20px; font-weight: 600; line-height: 1.5; }
 .exam-countdown { padding: 24px 0 22px; border-bottom: 1px solid #E8E6DC; }
 .exam-countdown-label { margin: 0; color: var(--text-secondary); font-size: 13px; }
 .exam-countdown-line { display: flex; align-items: baseline; gap: 8px; margin-top: 2px; }
-.exam-countdown-number { color: #B84A39; font: 600 48px/1.25 Georgia,"Noto Serif SC",serif; font-variant-numeric: lining-nums tabular-nums; }
+.exam-countdown-number { color: #B84A39; font: 600 48px/1.25 var(--font-serif); font-variant-numeric: lining-nums tabular-nums; }
 .exam-countdown-unit { font-size: 14px; color: #8C8A82; }
 .exam-active-title { font: 600 24px/1.6 var(--font-serif); color: #B84A39; }
 .exam-countdown-caption { margin: 5px 0 0; color: #8C8A82; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
@@ -1068,7 +1068,7 @@ button.heatmap-cell:hover .heatmap-square { filter: brightness(.9); }
 .exam-day-group { display: grid; grid-template-columns: 42px minmax(0,1fr); gap: 12px; align-items: start; }
 .exam-date-label { display: flex; flex-direction: column; align-items: flex-start; padding-top: 5px; }
 .exam-date-month,.exam-date-week { font-size: 11px; line-height: 1.5; color: #8C8A82; }
-.exam-date-day { font: 600 30px/1.25 Georgia,"Noto Serif SC",serif; font-variant-numeric: lining-nums tabular-nums; }
+.exam-date-day { font: 600 30px/1.25 var(--font-serif); font-variant-numeric: lining-nums tabular-nums; }
 .exam-day-cards { list-style: none; margin: 0; padding: 0; overflow: hidden; border: 1px solid #E8E6DC; border-radius: 14px; background: #FFF; }
 .exam-day-cards li+li { border-top: 1px solid #F4F2EC; }
 .exam-card { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 7px; width: 100%; padding: 12px 14px; border: 0; background: none; text-align: left; cursor: pointer; }
@@ -1081,7 +1081,7 @@ button.heatmap-cell:hover .heatmap-square { filter: brightness(.9); }
 .exam-card-bottom { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 5px 8px; font-size: 12px; line-height: 1.6; color: #8C8A82; }
 .exam-card-room { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
 .exam-card-seat { display: inline-flex; align-items: baseline; justify-content: flex-end; gap: 3px; max-width: 45%; margin-left: auto; color: #141413; overflow-wrap: anywhere; }
-.exam-card-seat-number { font: 600 23px/1.15 Georgia,"Noto Serif SC",serif; font-variant-numeric: lining-nums tabular-nums; overflow-wrap: anywhere; }
+.exam-card-seat-number { font: 600 23px/1.15 var(--font-serif); font-variant-numeric: lining-nums tabular-nums; overflow-wrap: anywhere; }
 .exam-card-seat-unit { font-size: 11px; color: #9E9C94; white-space: nowrap; }
 .exam-card-seat.is-pending { color: #A5A197; font-size: 12px; }
 .exam-card-timing { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }

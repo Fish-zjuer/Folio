@@ -6,7 +6,7 @@ FolioWidgetSDK.register({
  mount(root,ctx){
   const button=document.createElement('button');button.type='button';button.dataset.widgetHold='';button.style='width:100%;height:100%;padding:12%;text-align:left;border:0;background:var(--widget-paper);color:var(--widget-ink);border-radius:inherit';button.setAttribute('aria-label','进入专注搭建');root.append(button);
   button.onclick=()=>ctx.open('focus');
-  ctx.subscribe('focus',data=>{button.replaceChildren();const label=document.createElement('span');label.textContent='上周专注';label.style='display:block;font:700 11px SimSun,serif';const value=document.createElement('strong');value.textContent=(data.lastWeek/3600000).toFixed(1)+' h';value.style='display:block;margin-top:12%;font:400 30px Georgia,serif';button.append(label,value);});
+  ctx.subscribe('focus',data=>{button.replaceChildren();const label=document.createElement('span');label.textContent='上周专注';label.style='display:block;font:700 11px var(--font-serif)';const value=document.createElement('strong');value.textContent=(data.lastWeek/3600000).toFixed(1)+' h';value.style='display:block;margin-top:12%;font:400 30px var(--font-serif)';button.append(label,value);});
   return ()=>button.remove();
  }
 });

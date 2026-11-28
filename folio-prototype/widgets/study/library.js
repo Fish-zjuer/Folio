@@ -7,7 +7,7 @@
  const dot=(p,x,y,r,f,o=1)=>E(p,'circle',{cx:x,cy:y,r,fill:f,'fill-opacity':o});
  const line=(p,d,c=B,w=1.5,a={})=>E(p,'path',{d,fill:'none',stroke:c,'stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round',...a});
  const shape=(p,d,f,o=1)=>E(p,'path',{d,fill:f,'fill-opacity':o});
- const txt=(p,x,y,value,size=10,c=K)=>{const n=E(p,'text',{x,y,fill:c,'font-size':size,'font-family':'Georgia,STSong,serif','font-weight':600,'text-anchor':'middle'});n.textContent=value;return n;};
+ const txt=(p,x,y,value,size=10,c=K)=>{const n=E(p,'text',{x,y,fill:c,'font-size':size,'font-family':'Folio Newsreader,Folio Noto Serif SC,Georgia,STSong,serif','font-weight':600,'text-anchor':'middle'});n.textContent=value;return n;};
  const eyes=(p,x,y,w,h)=>{dot(p,x+w*.3,y+h*.38,Math.min(w,h)*.1,W);dot(p,x+w*.7,y+h*.38,Math.min(w,h)*.1,W);};
  const hollow=(p,x,y,r,c=G)=>E(p,'circle',{cx:x,cy:y,r,fill:'none',stroke:c,'stroke-width':1.5});
  const ring=(p,x,y,r,w,c,f)=>{hollow(p,x,y,r,c).setAttribute('stroke-opacity','.22');const n=2*Math.PI*r;E(p,'circle',{cx:x,cy:y,r,fill:'none',stroke:c,'stroke-width':w,'stroke-linecap':'round','stroke-dasharray':`${n*C.clamp(f||0)} ${n}`,transform:`rotate(-90 ${x} ${y})`});};

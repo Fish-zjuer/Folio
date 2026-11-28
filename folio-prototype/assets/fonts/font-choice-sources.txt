@@ -1,0 +1,20 @@
+Folio typography comparison.
+CJK fonts are variable subsets of GB2312 plus app UI characters.
+
+Newsreader-Regular.woff2 <- https://github.com/google/fonts/tree/main/ofl/newsreader / Newsreader[opsz,wght].ttf
+  Input SHA-256: 8a08d13f8a6c0d51be379a60af84f945f65369a67e509ee3c3bdcc421254d7c1
+
+Newsreader-Italic.woff2 <- https://github.com/google/fonts/tree/main/ofl/newsreader / Newsreader-Italic[opsz,wght].ttf
+  Input SHA-256: 796668611f80b64d5adf182fde3b6f29ed83b4e7cbec7b96937e84ac01364792
+
+PlusJakartaSans-Regular.woff2 <- https://github.com/google/fonts/tree/main/ofl/plusjakartasans / PlusJakartaSans[wght].ttf
+  Input SHA-256: 89b3fb38aa0d275d7a731d0d817a4f1622b316b4d7fbdedcf02ee9099ff68bc8
+
+PlusJakartaSans-Italic.woff2 <- https://github.com/google/fonts/tree/main/ofl/plusjakartasans / PlusJakartaSans-Italic[wght].ttf
+  Input SHA-256: 9529eb888668b6a3c6dd75b6341a2fc5263fb6c9e788822e6117c29dd9e8b115
+
+NotoSansSC-UI.woff2 <- https://github.com/google/fonts/tree/main/ofl/notosanssc / NotoSansSC[wght].ttf
+  Input SHA-256: a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da
+
+NotoSerifSC-UI.woff2 <- https://github.com/google/fonts/tree/main/ofl/notoserifsc / NotoSerifSC[wght].ttf
+  Input SHA-256: 050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9
