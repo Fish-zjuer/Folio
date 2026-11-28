@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#f4f1eb">
   <title>Folio · 关系网</title>
-  <link rel="stylesheet" href="relationship-view.css?v=inset2">
-  <script src="relationship-view.js?v=map-center1" defer></script>
+  <link rel="stylesheet" href="relationship-view.css?v=r8">
+  <script src="relationship-view.js?v=r6" defer></script>
 </head>
 <body>
   <main id="network" aria-label="可缩放的关系备忘网">
@@ -18,6 +18,7 @@
       <rect id="paper" width="100%" height="100%" fill="url(#paper-dots)"/>
       <g id="scene"><g id="threads"></g><g id="thread-ghosts"></g><g id="circles"></g></g>
     </svg>
+    <div id="swipe-zone" class="swipe-zone" aria-hidden="true" hidden></div>
     <header class="masthead">
       <div class="wordmark"><span class="brand-mark" aria-hidden="true">✳</span><div><h1>关系网</h1><p>人、物和事情，都有来处。</p></div></div>
       <button id="about-toggle" class="icon-button" aria-label="操作说明" aria-expanded="false">?</button>

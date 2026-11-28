@@ -1,0 +1,364 @@
+/* ─────────────────────────────────────────────────────────────
+   Folio 精修层（外观）。排在原有样式表之后；版面规则在 layout.css。
+
+   规矩：
+   1. 简单就是高级——不用渐变色，不在边上加彩条，不添装饰圆。
+   2. 只有卡片和弹层有阴影；小按钮、胶囊、图标保持朴素。
+   3. 间距成套：页边 16、卡片内 16、卡片之间 12；左右相等、上下相等。
+   4. 对齐沿用原版（左对齐的仍左对齐）；放不下的地址单行滚动。
+
+   保留的既定设计：暖纸画布（与 Android 状态栏一致）、今天灰底、当前周浅底、
+   课程小方块、考试红点、学分徽章、工作台虚线四宫格、倒计时无背景、
+   课程进度图与卡片同底色。
+   ───────────────────────────────────────────────────────────── */
+
+/* ── 1. 设计变量 ─────────────────────────────────────────── */
+:root {
+  --text-secondary: #6C6A63;
+  --text-muted: #94918A;
+
+  --hairline: rgb(82 64 38 / 9%);
+  --divider: rgb(82 64 38 / 7%);
+  --today: #DEDACF;
+
+  --lift-1: 0 1px 2px rgb(82 64 38 / 5%), 0 10px 26px -16px rgb(82 64 38 / 20%);
+  --lift-2: 0 2px 6px rgb(82 64 38 / 5%), 0 20px 44px -18px rgb(82 64 38 / 28%);
+
+  --space: 16px;
+  --gap: 12px;
+  --radius: 18px;
+
+  --radius-card: 24px;
+  --radius-menu-group: var(--radius);
+  --radius-course-card: var(--radius);
+}
+
+:root[data-theme="dark"] {
+  --text-muted: #999A8D;
+
+  --hairline: rgb(238 230 208 / 9%);
+  --divider: rgb(238 230 208 / 7.5%);
+  --today: #505447;
+
+  --lift-1: 0 1px 2px rgb(0 0 0 / 22%), 0 12px 28px -16px rgb(0 0 0 / 60%);
+  --lift-2: 0 2px 8px rgb(0 0 0 / 24%), 0 22px 46px -18px rgb(0 0 0 / 70%);
+
+}
+
+/* ── 2. 字体与顶栏 ───────────────────────────────────────── */
+body { text-rendering: optimizeLegibility; }
+::selection { background: rgb(217 119 87 / 22%); }
+
+.phone .settings-page-title,
+.phone .goal-heading h1,
+.phone .rail-header .rail-title {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: .06em;
+}
+.phone .settings-page-title,
+.phone .rail-header .rail-title { text-indent: .06em; }
+.phone .goal-heading h1 { font-size: 19px; }
+
+.settings-section-title,
+.nav-section-title {
+  margin: 0 0 8px 16px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+  letter-spacing: .06em;
+  color: var(--text-secondary);
+}
+
+.schedule-month,
+.schedule-agenda,
+.timetable-days,
+.course-list,
+.academic-card,
+.exam-day-group { font-variant-numeric: lining-nums tabular-nums; }
+
+/* 顶栏左右图标到屏幕边缘的距离相等 */
+.topbar svg,
+.settings-header svg,
+.workbench-header svg { stroke-width: 1.6; }
+.app-header-actions { margin-right: -8px; }
+
+:where(.menu-button, .close-menu, .app-home-button, .sheet-close, .settings-info, .workbench-home, .schedule-month-nav, .course-view-toggle):active:not(:disabled) { opacity: .5; }
+
+/* ── 3. 卡片 ─────────────────────────────────────────────── */
+.nav-list,
+.settings-group,
+.account-card,
+.academic-card,
+.academic-grade-list:not(.is-grouped),
+.academic-term-rows,
+.course-list:not([data-layout="grid"]),
+.course-list[data-layout="grid"] > li,
+.course-info-card,
+.course-session-list,
+.exam-day-cards,
+.homework-heatmap,
+.about-group,
+.goal-settings,
+.goal-allocation-card,
+.goal-course-list,
+.pixel-preview,
+.pixel-canvas-card,
+.progress-spacing-setting,
+.mapping-empty,
+.list-empty,
+.ecard-placeholder,
+.item-facts {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  box-shadow: var(--lift-1);
+}
+
+.academic-card-footer,
+.academic-grade-list li + li,
+.course-info-row + .course-info-row,
+.course-session-list > li + li,
+.exam-day-cards li + li,
+.goal-course-row + .goal-course-row,
+.about-license-row + .about-license-row,
+.about-contributors,
+.goal-baseline { border-top-color: var(--divider); }
+.course-list > li + li::before { margin-inline: 16px; background: var(--divider); }
+
+/* 分组列表：分隔线从文字起点开始 */
+.primary-nav > li,
+.settings-group > li { position: relative; }
+.primary-nav.nav-list > li + li,
+.settings-group > li + li { border-top: 0; }
+.primary-nav > li + li::before,
+.settings-group > li + li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 54px;
+  height: 1px;
+  background: var(--divider);
+  pointer-events: none;
+}
+.settings-group > li:not(:has(.setting-row > svg)) + li::before { left: 16px; }
+
+/* ── 4. 控件 ─────────────────────────────────────────────── */
+:where(.new-chat, .account-login, .sheet-submit, .sheet-cancel, .detail-add, .small-action, .chat-primary, .chat-secondary, .goal-primary, .schedule-event-button) { transition: scale 150ms ease, background-color 160ms ease; }
+:where(.new-chat, .account-login, .sheet-submit, .sheet-cancel, .detail-add, .small-action, .chat-primary, .chat-secondary, .goal-primary, .schedule-event-button):active:not(:disabled) { scale: .98; }
+
+:where(.menu-entry, .setting-row, .course-list-row, .exam-card, .homework-entry, .folio-choice-option) { transition: background-color 160ms ease; }
+.menu-entry:active:not(:disabled),
+button.setting-row:active:not(:disabled),
+.course-list-row:active,
+.exam-card:active,
+.homework-entry:active { background-color: rgb(140 112 68 / 7%); }
+
+.small-action,
+.sheet-cancel,
+.sheet-submit,
+.account-login,
+.new-chat,
+.chat-primary,
+.chat-secondary,
+.goal-primary { text-align: center; }
+
+.academic-plan-switch,
+.setting-segments,
+.homework-filters { border-radius: var(--radius-pill); background: var(--bg-subtle); }
+.setting-segments button { border-radius: var(--radius-pill); padding: 5px 10px; }
+
+.setting-switch { flex-basis: 44px; width: 44px; height: 26px; background: rgb(110 98 74 / 18%); transition: background-color 180ms ease; }
+.setting-switch::after { width: 20px; height: 20px; transition: left 180ms ease; }
+.setting-switch.is-on::after { left: 21px; }
+:root[data-theme="dark"] .setting-switch:not(.is-on) { background: rgb(238 230 208 / 14%); }
+:root[data-theme="dark"] .setting-switch::after { background: #D9D3C4; }
+:root[data-theme="dark"] .setting-switch.is-on::after { background: var(--bg-canvas); }
+
+.queue-field input,
+.queue-field select,
+.queue-field textarea,
+.chat-field input,
+.chat-field select,
+.chat-field textarea,
+.date-trigger,
+.folio-choice-trigger,
+.academic-search,
+.goal-field input,
+.goal-field select { border-color: var(--hairline); border-radius: 12px; }
+.queue-field input:focus,
+.queue-field select:focus,
+.queue-field textarea:focus,
+.chat-field input:focus,
+.chat-field select:focus,
+.chat-field textarea:focus,
+.academic-search:focus,
+.goal-field input:focus { outline: none; border-color: var(--accent-brand); }
+
+.queue-check input[type="checkbox"],
+.chat-check input[type="checkbox"] {
+  appearance: none;
+  position: relative;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid rgb(110 98 74 / 34%);
+  border-radius: 6px;
+  background: var(--bg-surface);
+  cursor: pointer;
+}
+.queue-check input[type="checkbox"]:checked,
+.chat-check input[type="checkbox"]:checked { border-color: var(--bg-primary-btn); background: var(--bg-primary-btn); }
+.queue-check input[type="checkbox"]:checked::after,
+.chat-check input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: 5px;
+  height: 10px;
+  border: solid var(--text-on-dark);
+  border-width: 0 2px 2px 0;
+  translate: -50% -50%;
+  rotate: 45deg;
+}
+.queue-check input[type="checkbox"]:focus-visible,
+.chat-check input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent-brand); outline-offset: 2px; }
+.queue-check input[type="checkbox"]:disabled,
+.chat-check input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
+.todo-weekdays .queue-check input[type="checkbox"] { flex-basis: 16px; width: 16px; height: 16px; border-radius: 5px; }
+.todo-weekdays .queue-check input[type="checkbox"]:checked::after { width: 4px; height: 8px; }
+
+/* ── 5. 首页：输入卡片贴着导航栏，不投阴影 ─────────────────── */
+.home-screen .composer { box-shadow: none; }
+.native-app .home-screen .composer { margin-bottom: max(var(--space), env(safe-area-inset-bottom, 0px)); }
+.course-strip,
+.native-app .course-strip { gap: 16px; min-height: 44px; padding: 0 14px; }
+.course-time { flex: none; }
+.course-room { flex: 0 1 auto; text-align: right; }
+.chat-entry,
+.native-app .chat-entry { padding: 16px 14px; }
+.composer-placeholder { padding: 16px 14px; }
+
+/* ── 6. 功能菜单与设置 ───────────────────────────────────── */
+.sidebar-header { padding-inline: 16px 0; }
+.menu-entry { gap: 16px; padding-block: 0; letter-spacing: .02em; }
+.menu-entry svg,
+.study-nav .menu-entry svg { flex: 0 0 22px; width: 22px; height: 22px; stroke-width: 1.6; }
+
+.account-card { padding: 20px; }
+.account-card h2 { font-family: var(--font-serif); font-weight: 600; }
+.setting-row { gap: 16px; min-height: 56px; padding: 8px 16px; }
+.setting-row > svg { stroke-width: 1.6; }
+.setting-subtitle { margin-top: 2px; font-size: 13px; line-height: 19px; }
+
+/* 页面排序：行高收紧，九个页面一屏排完 */
+.rail-pages-list .rail-pages-row .chat-check { margin: 0; padding-block: 0; }
+.rail-pages-list .rail-pages-row { min-height: 44px; }
+
+/* ── 7. 日程 ─────────────────────────────────────────────── */
+.phone .schedule-view-tabs { gap: 20px; }
+.schedule-view-tabs button { font-size: 16px; }
+.schedule-view-tabs button[aria-selected="true"] { font-size: 21px; font-weight: 600; }
+
+.schedule-exam-indicator { box-shadow: 0 0 0 1.5px var(--bg-canvas); }
+
+.schedule-day { margin-top: 12px; }
+.schedule-day-heading { padding-inline: 4px; }
+.schedule-agenda { margin-inline: -10px; padding-inline: 10px; }
+.schedule-event-button { border-color: var(--hairline); box-shadow: var(--lift-1); }
+.schedule-event-button.is-current-event { border-color: color-mix(in srgb, var(--course-color) 55%, transparent); }
+.schedule-event-button.is-finished-course { border-color: var(--divider); box-shadow: none; }
+.schedule-event-title { font-weight: 500; }
+.schedule-event-information { align-items: center; }
+.schedule-event-information > .marquee { flex: 1 1 auto; }
+
+/* ── 8. 课表：纯色块，排法沿用原版 ─────────────────────────── */
+.timetable-tools h2 { font-size: 17px; font-weight: 600; }
+.timetable-day.is-today strong { background: var(--today); font-weight: 600; }
+.timetable-course-column { border-left-color: var(--divider); }
+.timetable-grid-line { background: var(--divider); }
+.timetable-course-block { border-radius: 8px; }
+.timetable-course-block .timetable-course-name { font-weight: 500; }
+
+/* ── 9. 作业与待办 ───────────────────────────────────────── */
+.demo-clock { margin-inline: 0; }
+.homework-overview { padding-inline: 0; }
+.homework-overview #homework-count { font-family: var(--font-serif); font-size: 20px; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
+.heatmap-heading h2 { font-family: var(--font-serif); font-size: 16px; font-weight: 600; }
+.homework-heatmap { padding: 16px 12px 12px; }
+.heatmap-square { border-radius: 4px; }
+.heatmap-axis .is-today { font-weight: 700; }
+.todo-page-tools { margin: 0 0 12px; padding-left: 16px; }
+
+/* ── 10. 课程与考试 ──────────────────────────────────────── */
+.course-list-tools { padding-block: 16px; }
+.course-semester { color: var(--text-primary); }
+.course-list-row { padding: 10px 16px; }
+.course-list[data-layout="grid"] .course-list-row { padding: 12px; }
+.course-list[data-layout="grid"] .course-list-credit { top: 10px; right: 10px; }
+
+.exam-list-heading { padding: 16px 0 12px; }
+#exam-list { gap: var(--gap); }
+.exam-card { padding: 14px 16px; }
+.exam-card-title { font-weight: 600; }
+
+/* ── 11. 学业 ────────────────────────────────────────────── */
+.academic-card-header { padding: 16px 16px 4px; }
+.academic-card-title { font-family: var(--font-serif); font-weight: 600; letter-spacing: .04em; }
+.academic-scope { padding-inline: 16px; }
+.academic-metric strong { font-size: 20px; }
+.academic-hours { margin: 0 16px 16px; }
+.academic-hours div { border-radius: 12px; background: var(--bg-subtle); }
+.academic-card-footer { padding: 12px 16px; }
+
+/* ── 12. 目标：版面在 goals.css ─────────────────────────────── */
+.goal-primary { border-radius: var(--radius-pill); }
+
+/* ── 顶栏左侧按钮：不同图标自身留白不同，统一到离边 20px ───── */
+.settings-header > button:first-child { display: grid; place-items: center start; padding-inline: 0; }
+.settings-header > button:first-child svg { translate: 1px 0; }
+.settings-header > button:first-child:has(path[d^="m14 5"]) svg { translate: -3px 0; }
+
+/* ── 13. 工作台：虚线四宫格原样，页边对齐 ─────────────────── */
+.workbench-grid { --workbench-slot-radius: 16px; margin: 0 var(--space) var(--space); }
+.workbench-overview { margin: 12px var(--space) var(--space); }
+.workbench-date { letter-spacing: .06em; }
+.workbench-board { border-radius: var(--radius); }
+
+/* ── 14. 笔记与关于 ──────────────────────────────────────── */
+.learning-search { padding-inline: 14px; border-radius: 12px; }
+.about-scroll .about-group { padding: 14px 16px; }
+.about-scroll .about-group .about-note { margin-top: 8px; }
+.about-group h2 { margin-bottom: 8px; }
+
+/* ── 15. 弹层 ────────────────────────────────────────────── */
+.preview-sheet,
+.chat-panel:not(.chat-deck),
+.folio-choice-card {
+  border: 1px solid var(--hairline);
+  border-bottom: 0;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  box-shadow: none;
+}
+/* 保持 rgb() 写法：Android 状态栏的同步压暗会解析这个颜色 */
+.sheet-shade,
+.folio-choice-shade { background: rgb(34 25 12 / 24%); }
+.chat-layer { background: rgb(34 25 12 / 18%); }
+.sheet-handle { background: rgb(128 112 82 / 24%); }
+.sheet-header h2,
+.chat-panel-header h2,
+.compact-tools-panel .chat-panel-header h2 { font-family: var(--font-serif); font-weight: 600; letter-spacing: .04em; }
+.queue-field { margin: 10px 0; gap: 6px; }
+.todo-editor textarea { height: 80px; min-height: 64px; }
+.item-display-options legend { color: var(--text-secondary); font-size: 15px; font-weight: 500; }
+.notice-stack .demo-toast { border-color: var(--hairline); box-shadow: var(--lift-1); }
+
+/* ── 16. 减少动态效果 ────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  :where(.new-chat, .account-login, .sheet-submit, .sheet-cancel, .detail-add, .small-action, .chat-primary, .chat-secondary, .goal-primary, .schedule-event-button) { transition: none; }
+  .setting-switch,
+  .setting-switch::after { transition: none; }
+}

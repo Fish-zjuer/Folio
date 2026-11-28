@@ -120,6 +120,11 @@
     if(!at)return [];return P.offsets(item).map(minutes=>({minutes,at:new Date(minuteValue(at)-minutes*60000).toISOString().slice(0,16)}));
   }
   function reminderAt(item){return reminderTimes(item)[0]?.at||null;}
-  const api={value,addDays,mode,anchor,validClock,minuteValue,validate,matches,materialize,listItems,reminderAt,reminderTimes};
+  // 删除个人事项：选中重复事项里的任意一次，整组（含各次记录）一起删除；学校记录不受影响。
+  function remove(items,ids) {
+    const picked=new Set(ids),roots=new Set(items.filter(item=>picked.has(item.id)&&item.source==="personal").map(item=>item.parentId||item.id));
+    return items.filter(item=>!roots.has(item.parentId||item.id));
+  }
+  const api={value,addDays,mode,anchor,validClock,minuteValue,validate,matches,materialize,listItems,remove,reminderAt,reminderTimes};
   if(typeof module!=="undefined"&&module.exports) module.exports=api; else root.FolioTodo=api;
 })(typeof globalThis==="undefined"?this:globalThis);

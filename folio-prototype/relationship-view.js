@@ -428,6 +428,12 @@
     hydrate();host.subscribe(()=>{if(writing)return;clearTimeout(noteTimer);if(selected&&byId.get(selected)?.data.note!==$('node-note').value)recoverNote();hydrate();});
     host.addFlusher(flushNote);theme(parent.document.documentElement.dataset.theme==='dark');
     parent.document.addEventListener('folio-theme-change',e=>theme(e.detail.dark));
+    // 横向浏览时，提示文字以下这一条不拖地图，只用来翻页；缩放按钮压在它上面，照常可点。
+    const rail=parent.FolioPageRail,zone=$('swipe-zone');
+    if(rail?.attach){
+      rail.attach(zone,{hub:window,locate:point=>{const box=window.frameElement.getBoundingClientRect();return {identifier:point.identifier,pointerId:point.pointerId,clientX:point.clientX+box.left,clientY:point.clientY+box.top};}});
+      const sync=()=>{zone.hidden=!rail.enabled;};sync();parent.document.addEventListener('folio-navigation-mode-change',sync);
+    }
   }else{items=load();rebuild();}
   focus(byId.get('self'),overviewScale());
   camera={...aim};

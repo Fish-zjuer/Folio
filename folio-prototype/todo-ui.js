@@ -24,8 +24,60 @@ function todoReminderLabel(minutes) {
   if (!minutes) return "到时提醒";
   return minutes%1440===0 ? `提前 ${minutes/1440} 天` : minutes%60===0 ? `提前 ${minutes/60} 小时` : `提前 ${minutes} 分钟`;
 }
+let todoPicked=null; // null 表示平时浏览；Set 表示正在整理，里面是勾选的记录
+function deleteTodos(ids,message) {
+  const next=FolioTodo.remove(homeworkState.items,ids);
+  try { localStorage.setItem(homeworkDemo.storageKey,JSON.stringify({...homeworkState,items:next})); }
+  catch { announce("删除没有保存，请重试"); return false; }
+  homeworkState.items=next; commit(message); return true;
+}
+function setTodoManage(on) { todoPicked=on?new Set():null; renderRichTodos(); }
+function syncTodoTools() {
+  const button=document.getElementById("todo-manage"),managing=Boolean(todoPicked);
+  button.textContent=managing?"完成":"整理"; button.setAttribute("aria-pressed",String(managing));
+  button.parentElement.previousElementSibling.textContent=managing?"勾选后一起删除。":"自己安排，按自己的节奏。";
+  document.getElementById("todo-reminders").hidden=managing;
+}
+function renderTodoManager(container) {
+  const rows=FolioTodo.listItems(homeworkState.items,null),known=new Set(rows.map(item=>item.id));
+  todoPicked.forEach(id=>{if(!known.has(id))todoPicked.delete(id);});
+  const repeats=item=>Boolean(item.parentId||item.repeatTemplate);
+  const finished=rows.filter(item=>item.completed&&!repeats(item)),boxes=new Map();
+  let armed=false;
+  const tools=make("div","todo-manage-tools"),count=make("p");
+  const pick=ids=>{ids.forEach(id=>todoPicked.add(id));armed=false;refresh();};
+  const done=action(`选中已完成（${finished.length}）`,()=>pick(finished.map(item=>item.id)),"small-action");
+  const all=action("全选",()=>{if(todoPicked.size===rows.length){todoPicked.clear();armed=false;refresh();}else pick(rows.map(item=>item.id));},"small-action");
+  done.disabled=!finished.length; all.disabled=!rows.length; tools.append(count,done,all);
+  const list=make("ul","settings-group todo-manage-list");
+  rows.forEach(item=>{
+    const li=make("li"),label=make("label","queue-check todo-pick"),box=make("input"),copy=make("span","todo-pick-copy");
+    box.type="checkbox"; boxes.set(item.id,box);
+    box.addEventListener("change",()=>{if(box.checked)todoPicked.add(item.id);else todoPicked.delete(item.id);armed=false;refresh();});
+    copy.append(make("strong","",item.title),make("small","",[item.completed?"已完成":"",repeats(item)?"重复事项，会整组删除":"",todoTimeLabel(item)].filter(Boolean).join(" · ")));
+    label.append(box,copy); li.append(label); list.append(li);
+  });
+  const bar=make("div","todo-delete-bar"),note=make("p"),buttons=make("div");
+  // 退出键也放在底部，长列表滚到哪都够得着。
+  const cancel=action("退出整理",()=>{if(!armed){setTodoManage(false);return;}armed=false;refresh();},"sheet-cancel");
+  const remove=action("删除",()=>{
+    if(!armed) {armed=true;refresh();return;}
+    const ids=[...todoPicked]; todoPicked=null; if(!deleteTodos(ids,`已删除 ${ids.length} 项`)) {todoPicked=new Set(ids);renderRichTodos();}
+  },"danger-action");
+  buttons.append(cancel,remove); bar.append(note,buttons);
+  function refresh() {
+    boxes.forEach((box,id)=>{box.checked=todoPicked.has(id);});
+    const n=todoPicked.size;
+    count.textContent=n?`已选 ${n} 项`:`共 ${rows.length} 项`;
+    all.textContent=n&&n===rows.length?"全不选":"全选";
+    note.textContent="删除后无法恢复。"; note.hidden=!armed; cancel.textContent=armed?"再想想":"退出整理";
+    remove.disabled=!n; remove.textContent=armed?`确认删除 ${n} 项`:n?`删除所选（${n}）`:"删除所选";
+  }
+  container.append(tools,rows.length?list:make("p","list-empty","没有可以删除的个人记录。"),bar); refresh();
+}
 function renderRichTodos() {
-  const container=document.getElementById("todo-list"); container.replaceChildren();
+  const container=document.getElementById("todo-list"); container.replaceChildren(); syncTodoTools();
+  if(todoPicked) { renderTodoManager(container); updateTodoReminders(); return; }
   const items=FolioTodo.listItems(homeworkState.items);
   const list=make("ul","settings-group todo-rich-list");
   items.forEach(item=>{
@@ -49,8 +101,9 @@ function renderRichTodos() {
     button.append(make("p",`homework-mount${item.mountedOn&&!item.completed ? " is-mounted" : ""}`,queueLabel(item)));
     li.append(button); list.append(li);
   });
-  container.append(items.length ? list : make("p","list-empty","还没有待办，从右上角添加。"));
-  const more=make("div","todo-more");more.style.margin="28px 6px 4px";
+  if(items.length)container.append(list);
+  container.append(action(items.length ? "＋ 添加待办" : "＋ 还没有待办，点这里添加",event=>openTodoEditor(null,event.currentTarget),"todo-add-row"));
+  const more=make("div","todo-more");more.style.margin="20px 6px 4px";
   more.append(action("全部个人记录",event=>{openHomeworkSheet("全部个人记录",event.currentTarget);FolioTodo.listItems(homeworkState.items,null).forEach(item=>homeworkBody.append(action(item.title+" · "+todoTimeLabel(item),e=>openTodoDetail(item,e.currentTarget),"homework-entry")));},"small-action"));
   container.append(more);
   updateTodoReminders();
@@ -71,6 +124,16 @@ function openTodoDetail(item,origin) {
     if(!item.mountedOn) actions.append(action("现在挂上",()=>moveControls.moveNow()));
     else actions.append(action("卸下并收回待贴袋",()=>returnItemToInbox(item),"small-action"));
     homeworkBody.append(moveControls.element);
+  }
+  if(item.source==="personal") {
+    const series=Boolean(item.parentId||item.repeatTemplate);
+    actions.append(action(series?"删除整组":"删除",()=>{
+      if(homeworkBody.querySelector(".item-delete-confirm"))return;
+      const box=make("div","item-delete-confirm"),row=make("div");
+      row.append(action("再想想",()=>box.remove(),"sheet-cancel"),action("确认删除",()=>{closeHomeworkSheet();deleteTodos([item.id],series?"整组重复事项已删除":"已删除");},"danger-action"));
+      box.append(make("p","",series?"整组重复事项连同各次完成记录一起删除，删除后无法恢复。":"删除后无法恢复。"),row);
+      actions.after(box); box.scrollIntoView({block:"nearest"});
+    },"danger-link"));
   }
   homeworkBody.append(actions);
   if(item.parentId) {
@@ -132,7 +195,8 @@ function openTodoEditor(selected,origin,preset={}) {
   const remind=section("提前提醒"),reminders=FolioItemOptions.reminders(remind,parent||{});
   const displays=FolioItemOptions.mount(form,parent||{kind:kind.input.value},undefined,{newItem:!parent});kind.input.addEventListener("change",()=>{displays.setKind(kind.input.value);if(kind.input.value==="lesson"&&timeMode.input.value==="none"){timeMode.input.value="pending";updateFields();}});
   const error=make("p","form-error");error.setAttribute("role","alert");
-  const saveBar=make("div","todo-save-bar"), submit=make("button","sheet-submit",parent ? "保存修改" : "添加");submit.type="submit";saveBar.append(error,submit);form.append(saveBar);
+  const saveBar=make("div","todo-save-bar"), submit=make("button","sheet-submit",parent ? "保存修改" : "添加");submit.type="submit";saveBar.append(error,submit);
+  const help=make("details","todo-help");help.append(make("summary","","填写说明"),...form.querySelectorAll(".queue-hint"));form.append(help,saveBar);
   function toggle(node,visible) {node.hidden=!visible;node.querySelectorAll("input,select,textarea").forEach(input=>{input.disabled=!visible;});}
   function updateFields() {
     toggle(course.label,kind.input.value!=="todo");toggle(location.label,["event","lesson"].includes(kind.input.value));
@@ -196,5 +260,7 @@ document.getElementById("todo-reminders").addEventListener("click",event=>{
   });if(entries.length) homeworkBody.append(list);
 });
 document.getElementById("add-todo").addEventListener("click",event=>openTodoEditor(null,event.currentTarget));
+document.getElementById("todo-manage").addEventListener("click",()=>setTodoManage(!todoPicked));
+document.addEventListener("preview-screen-change",event=>{if(todoPicked&&event.detail.screen!=="tasks")setTodoManage(false);});
 setInterval(updateTodoReminders,60000);
 renderRichTodos();

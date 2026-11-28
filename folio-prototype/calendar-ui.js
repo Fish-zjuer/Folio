@@ -265,6 +265,7 @@ document.getElementById("schedule-prev").addEventListener("click",()=>changeCale
 document.getElementById("schedule-next").addEventListener("click",()=>changeCalendarMonth(1));
 function changeCalendarMonth(delta) {
   if(calendarCollapsed){selectCalendarDay(calendarAddDays(calendarSelectedDay,delta*7));return;}
+  if(typeof slideCalendarMonth==="function"&&slideCalendarMonth(delta))return;
   const date=new Date(FolioQueue.dateValue(`${calendarMonth}-01`));date.setUTCMonth(date.getUTCMonth()+delta);
   selectCalendarDay(date.toISOString().slice(0,10));
 }

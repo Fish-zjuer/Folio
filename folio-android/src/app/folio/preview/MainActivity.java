@@ -48,7 +48,7 @@ public final class MainActivity extends Activity {
     // can repeatedly take focus from dynamically created WebView account fields.
     // Keep the separate official-site login WebView eligible for system autofill.
     web.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
-    WebSettings settings=web.getSettings();settings.setTextZoom(100);settings.setJavaScriptEnabled(true);settings.setDomStorageEnabled(true);settings.setAllowFileAccess(false);settings.setAllowContentAccess(false);settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);settings.setSafeBrowsingEnabled(true);
+    WebSettings settings=web.getSettings();settings.setTextZoom(100);settings.setSupportZoom(false);settings.setBuiltInZoomControls(false);settings.setJavaScriptEnabled(true);settings.setDomStorageEnabled(true);settings.setAllowFileAccess(false);settings.setAllowContentAccess(false);settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);settings.setSafeBrowsingEnabled(true);
     settings.setSaveFormData(false);
     web.addJavascriptInterface(new Bridge(),"FolioAndroid");
     web.setWebViewClient(new WebViewClient(){

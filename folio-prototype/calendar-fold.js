@@ -16,8 +16,13 @@ function applyCalendarFoldProgress(progress){
   calendarMonthSurface.style.setProperty("--calendar-week-shift",`${-offset*progress}px`);
   calendarMonthSurface.style.setProperty("--calendar-fold-progress",String(progress));
 }
+let calendarShownMonth=null;
+const calendarStill=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 function syncCalendarFold(animate=false){
+  // 换了月份时记下旧高度，让五周与六周之间平滑过渡，不瞬间跳变。
+  const before=calendarMonthWindow.getBoundingClientRect().height,changed=calendarShownMonth!==null&&calendarShownMonth!==calendarMonth;
   calendarFoldMetrics=measureCalendarFold();if(!calendarFoldMetrics)return;
+  calendarShownMonth=calendarMonth;
   calendarMonthSurface.classList.toggle("is-fold-static",!animate);
   calendarMonthSurface.dataset.collapsed=String(calendarCollapsed);
   calendarMonthSurface.setAttribute("aria-label",calendarCollapsed?"周历":"月历");
@@ -33,7 +38,11 @@ function syncCalendarFold(animate=false){
   });
   if(calendarMonthGrid.contains(active)&&active.closest("[inert]"))calendarMonthToggle.focus({preventScroll:true});
   applyCalendarFoldProgress(calendarCollapsed?1:0);
-  if(!animate){void calendarMonthWindow.offsetHeight;calendarMonthSurface.classList.remove("is-fold-static");}
+  if(!animate){
+    void calendarMonthWindow.offsetHeight;calendarMonthSurface.classList.remove("is-fold-static");
+    const after=calendarCollapsed?calendarFoldMetrics.height:calendarFoldMetrics.full;
+    if(changed&&before&&Math.abs(before-after)>1&&!calendarStill())calendarMonthWindow.animate([{height:`${before}px`},{height:`${after}px`}],{duration:320,easing:"cubic-bezier(.22,1,.36,1)"});
+  }
 }
 function setCalendarCollapsed(collapsed){
   calendarCollapsed=collapsed;syncCalendarFold(true);
@@ -46,6 +55,21 @@ function prepareMonthNeighbors(){
 }
 function positionMonths(dx,animate=false){const width=calendarMonthWindow.clientWidth,duration=animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches?300:0;calendarMonthGrid.style.transition=`transform ${duration}ms cubic-bezier(.22,.82,.28,1.025)`;calendarMonthGrid.style.transform=`translate(${dx}px,${-calendarFoldMetrics.offset*(calendarCollapsed?1:0)}px)`;for(const n of monthNeighbors){n.grid.style.transition=calendarMonthGrid.style.transition;n.grid.style.transform=`translate(${n.delta*width+dx}px,${-n.shift}px)`;}}
 function finishMonthSlide(){clearTimeout(monthTimer);monthTimer=null;const finish=monthFinish;monthFinish=null;monthNeighbors.forEach(n=>n.grid.remove());monthNeighbors=[];calendarMonthGrid.style.removeProperty("transition");calendarMonthGrid.style.removeProperty("transform");if(finish)finish();}
+// 左右两个月滑到位；delta 为 0 表示弹回。高度与位移同时走到目标月份。
+function settleMonthSlide(delta){
+  const target=delta?monthDay(delta):null,next=monthNeighbors.find(n=>n.delta===delta);
+  monthFinish=()=>{if(target)selectCalendarDay(target);};
+  positionMonths(delta?-delta*calendarMonthWindow.clientWidth:0,true);
+  if(!calendarCollapsed)calendarMonthSurface.style.setProperty("--calendar-window-height",`${next?next.grid.offsetHeight:calendarFoldMetrics.full}px`);
+  monthTimer=setTimeout(finishMonthSlide,calendarStill()?0:330);
+}
+function slideCalendarMonth(delta){
+  if(calendarCollapsed||calendarStill()||currentScreen!=="calendar")return false;
+  if(monthTimer)finishMonthSlide();
+  calendarFoldMetrics=measureCalendarFold();if(!calendarFoldMetrics)return false;
+  prepareMonthNeighbors();positionMonths(0);void calendarMonthWindow.offsetWidth;
+  settleMonthSlide(delta);return true;
+}
 // 月历独占两个轴：上下收放，左右换月份。TouchEvent 不与外层 pager 抢 pointer capture。
 FolioGesture.bind(calendarMonthSurface,{
   axis:"both",
@@ -60,7 +84,10 @@ FolioGesture.bind(calendarMonthSurface,{
     calendarFoldSwipe=swipe;
     if(swipe.axis==="x"){
       calendarMonthSurface.classList.add("is-month-dragging");
-      if(!monthNeighbors.length)prepareMonthNeighbors();positionMonths(Math.max(-calendarMonthWindow.clientWidth,Math.min(calendarMonthWindow.clientWidth,swipe.dx)));
+      if(!monthNeighbors.length)prepareMonthNeighbors();
+      const width=calendarMonthWindow.clientWidth,dx=Math.max(-width,Math.min(width,swipe.dx)),next=monthNeighbors.find(n=>n.delta===(dx<0?1:-1));
+      positionMonths(dx);
+      if(!calendarCollapsed&&next){const full=calendarFoldMetrics.full;calendarMonthSurface.style.setProperty("--calendar-window-height",`${full+(next.grid.offsetHeight-full)*Math.abs(dx)/width}px`);}
       return;
     }
     calendarMonthSurface.classList.add("is-fold-dragging");
@@ -72,11 +99,12 @@ FolioGesture.bind(calendarMonthSurface,{
     calendarFoldSwipe=null;calendarFoldSuppressClick=performance.now()+350;
     calendarMonthSurface.classList.remove("is-month-dragging","is-fold-dragging");
     if(swipe.axis==="x"){
-      const advance=!cancelled&&(Math.abs(swipe.dx)>=calendarMonthWindow.clientWidth*.22||Math.abs(swipe.dx)>28&&Math.abs(swipe.velocityX)>.45),delta=swipe.dx<0?1:-1;
-      const target=advance?monthDay(delta):null;monthFinish=()=>{if(target)selectCalendarDay(target);};positionMonths(advance?-delta*calendarMonthWindow.clientWidth:0,true);monthTimer=setTimeout(finishMonthSlide,matchMedia("(prefers-reduced-motion: reduce)").matches?0:310);
+      const delta=swipe.dx<0?1:-1,side=delta>0?0:1,advance=FolioGesture.destination(side,swipe.dx,swipe.velocityX,calendarMonthWindow.clientWidth,cancelled)!==side;
+      settleMonthSlide(advance?delta:0);
     }else{
       void calendarMonthWindow.offsetHeight;
-      setCalendarCollapsed(!cancelled&&Math.abs(swipe.dy)>=36?swipe.dy<0:swipe.extra.collapsed);
+      const flick=Math.abs(swipe.dy)>=12&&swipe.velocityY*Math.sign(swipe.dy)>=.2;
+      setCalendarCollapsed(!cancelled&&(Math.abs(swipe.dy)>=28||flick)?swipe.dy<0:swipe.extra.collapsed);
     }
   }
 });

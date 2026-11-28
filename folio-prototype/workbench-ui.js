@@ -584,7 +584,7 @@
       if(!pageDrag)return;
       if(pageDrag.week){
         const drawer=window.FolioHomeWeek,x=swipe.dx+swipe.extra.offset;
-        const open=cancelled?swipe.extra.weekOpened:Math.abs(swipe.dx)>22&&Math.abs(swipe.velocityX)>.45?swipe.velocityX>0:x>=(swipe.extra.weekOpened?drawer.width()*.65:Math.max(56,drawer.width()*.35));
+        const open=cancelled?swipe.extra.weekOpened:Math.abs(swipe.dx)>12&&Math.abs(swipe.velocityX)>.2?swipe.velocityX>0:x>=(swipe.extra.weekOpened?drawer.width()*.82:Math.max(40,drawer.width()*.18));
         suppressClickUntil=performance.now()+350;pageDrag=null;drawer.settle(open);return;
       }
       suppressClickUntil=performance.now()+350;
@@ -621,7 +621,7 @@
       if(!menuSwipe)return;
       suppressClickUntil=performance.now()+700;
       const width=swipe.extra.width;
-      const complete=!cancelled&&(swipe.dx<=-Math.max(44,width*.15)||(swipe.dx<=-24&&swipe.velocityX<-.45));
+      const complete=FolioGesture.destination(0,swipe.dx,swipe.velocityX,width,cancelled)===1;
       const duration=matchMedia("(prefers-reduced-motion: reduce)").matches?0:300;
       [home,menuSurface].forEach(s=>s.style.transition=`transform ${duration}ms cubic-bezier(.22,.82,.28,1.025)`);
       menuSurface.style.transform=`translateX(${complete?-width:0}px)`;home.style.transform=`translateX(${complete?0:width}px)`;

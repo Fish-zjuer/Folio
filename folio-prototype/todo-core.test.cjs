@@ -60,3 +60,9 @@ test('事项是真实独立类型：支持晚间、跨午夜、重复及地点�
  const entries=Q.calendarEntries(items),entry=entries.find(e=>e.itemId===next.id);assert.equal(entry.itemKind,'event');assert.equal(entry.location,'实验楼 203');assert.equal(Q.homeworkItems(items).length,0);
  assert.throws(()=>T.validate({...item,kind:'course'}),/类型/);
 });
+test('删除只动个人记录；删掉重复事项的任意一次会连整组一起删，学校记录保留',()=>{
+  const items=[{id:'school',source:'school'},{id:'one',source:'personal'},{id:'rep',source:'personal'},{id:'rep@2026-10-14',parentId:'rep',source:'personal',completed:true},{id:'rep@2026-10-15',parentId:'rep',source:'personal'},{id:'keep',source:'personal'}],before=JSON.stringify(items);
+  assert.deepEqual(T.remove(items,['one','school']).map(i=>i.id),['school','rep','rep@2026-10-14','rep@2026-10-15','keep']);
+  assert.deepEqual(T.remove(items,['rep@2026-10-15']).map(i=>i.id),['school','one','keep']);
+  assert.deepEqual(T.remove(items,[]),items);assert.equal(JSON.stringify(items),before);
+});

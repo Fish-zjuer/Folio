@@ -1,0 +1,139 @@
+/*
+ * 字号下限（最后加载）。
+ * 普通页面：说明文字不小于 12px，需要读的内容 13–14px。
+ * 课表、热力图这类密集格子：不小于 10px。
+ */
+
+/* ── 分组标题 ─────────────────────────────────────────────── */
+.phone .nav-section-title,
+.phone .item-display-options legend { font-size: 16px; }
+@media (max-height: 780px) { .phone .item-display-options legend { font-size: 15px; line-height: 20px; } }
+
+/* ── 课表 ─────────────────────────────────────────────────── */
+.phone .timetable-day span { font-size: 13px; }
+.phone .timetable-axis-heading { font-size: 12px; }
+.phone #timetable-teaching-week { font-size: 13px; }
+.phone .timetable-period strong { font-size: 14px; }
+.phone .timetable-period span { font-size: 10px; line-height: 12px; letter-spacing: -.02em; }
+/* 行高维持 11px，字大了但不挤掉课程名；左右内边距收 1px，短地点仍能排成一行 */
+.phone .timetable-course-block { padding-inline: 2px; }
+.phone .timetable-course-block .timetable-course-room { font-size: 10px; line-height: 11px; }
+.phone .timetable-course-block .timetable-course-rule { font-size: 9.5px; line-height: 11px; }
+/* 窄屏格子只有 46px 宽，地点保持原来的两行高度，免得挤掉课程名 */
+@media (max-width: 379px) {
+  .phone .timetable-course-block .timetable-course-room { font-size: 9.5px; line-height: 10.5px; }
+  .phone .timetable-course-block .timetable-course-rule { font-size: 9px; line-height: 10px; }
+}
+
+/* ── 日程与日期选择 ───────────────────────────────────────── */
+.phone .schedule-weekdays span,
+.phone .calendar-week span { font-size: 13px; }
+.phone .schedule-month-tools .schedule-text-button,
+.phone .schedule-day-heading .schedule-text-button,
+.phone .timetable-tools .schedule-text-button { font-size: 14px; }
+.phone .schedule-gap-label,
+.phone .schedule-event-meta { font-size: 13px; }
+
+/* ── 作业与热力图 ─────────────────────────────────────────── */
+.phone .heatmap-axis { font-size: 11px; }
+.phone .heatmap-weeks,
+.phone .legend-key { font-size: 12px; }
+.phone .heatmap-subject { font-size: 13px; line-height: 16px; }
+.phone .homework-mount,
+.phone .demo-clock > span,
+.phone .queue-hint,
+.phone .normalized-preview { font-size: 13px; }
+.phone .deadline-badge { font-size: 12px; }
+
+/* ── 课程 ─────────────────────────────────────────────────── */
+.phone .course-credit-unit { font-size: 11px; }
+.phone .course-credit-fraction { font-size: .75em; }
+.phone .course-sample { font-size: 12px; }
+.phone #course-list-total,
+.phone .course-list-tools .course-refresh,
+.phone .course-stat-divider,
+.phone .course-stat-number { font-size: 13px; }
+.phone .course-detail-term,
+.phone .course-session-rule,
+.phone .course-detail-group .chat-panel-note { font-size: 13px; }
+.phone .course-session-room { font-size: 14px; }
+
+/* ── 考试 ─────────────────────────────────────────────────── */
+.phone .exam-date-month,
+.phone .exam-date-week { font-size: 13px; }
+.phone .exam-card-source,
+.phone .exam-card-seat-unit { font-size: 12px; }
+.phone .exam-card-seat.is-pending,
+.phone .exam-countdown-caption,
+.phone .exam-list-heading button { font-size: 13px; }
+.phone .exam-card-room { font-size: 14px; }
+
+/* ── 学业与成绩 ───────────────────────────────────────────── */
+.phone .academic-scope button,
+.phone .academic-metric span,
+.phone .academic-course-counts span,
+.phone .academic-hours span,
+.phone .academic-grade-meta,
+.phone .academic-hero > span { font-size: 13px; }
+.phone .academic-metric.is-weighted span { word-break: keep-all; } /* 只在斜杠处换行 */
+.phone .academic-metric:not(.is-weighted) small,
+.phone .academic-plan-note,
+.phone .academic-summary-note,
+.phone .practice-project-meta,
+.phone .academic-demo-button,
+.phone .academic-card-subtitle,
+.phone .academic-hours small,
+.phone .academic-card-footer { font-size: 12px; }
+.phone .academic-plan-switch button,
+.phone .academic-link { font-size: 13px; }
+.phone .practice-summary span,
+.phone .practice-disclosure-action,
+.phone .practice-passed { font-size: 13px; }
+.phone .practice-disclosure-count,
+.phone .practice-group-title { font-size: 12px; }
+
+/* ── 目标 ─────────────────────────────────────────────────── */
+.phone .goal-live-label,
+.phone .goal-live-gap,
+.phone .goal-save-note,
+.phone .goal-score-band { font-size: 12px; }
+.phone .goal-eyebrow,
+.phone .goal-field-help,
+.phone .goal-section-heading > span,
+.phone .goal-allocation-title,
+.phone .goal-course-meta,
+.phone .goal-course-value,
+.phone .goal-target-caption,
+.phone .goal-important,
+.phone .goal-course-tools .goal-text-button,
+.phone .goal-heading .goal-text-button { font-size: 13px; }
+
+/* ── 对话、待办与个性化 ───────────────────────────────────── */
+.phone .chat-usage { font-size: 11px; }
+.phone .chat-local-label { font-size: 12px; }
+.phone .pixel-preset span:not(.pixel-custom-symbol) { font-size: 12px; }
+.phone .pixel-canvas-heading,
+.phone .pixel-canvas-heading button,
+.phone .pixel-feedback,
+.phone .pixel-caption,
+.phone .pixel-tools button,
+.phone .pixel-color-picker,
+.phone .progress-spacing-reset { font-size: 13px; }
+.phone .weather-caption { font-size: 12px; }
+
+/* ── 设置、关于与弹层 ─────────────────────────────────────── */
+.phone .setting-segments button,
+.phone .theme-option span { font-size: 14px; }
+.phone .about-license-row > span:last-child,
+.phone .about-caption,
+.phone .about-footer,
+.phone .about-brand p,
+.phone .rail-pages-form .chat-panel-note,
+.phone .rail-pages-presets button,
+.phone .rail-pages-reset { font-size: 13px; }
+
+/* ── 组件添加列表（组件本身不动） ─────────────────────────── */
+.phone .workbench-choice-label { font-size: 14px; }
+.phone .workbench-choice-description { font-size: 12px; line-height: 1.5; }
+.phone .workbench-picker-note { font-size: 12px; }
+.phone .workbench-choice-add { font-size: 13px; }

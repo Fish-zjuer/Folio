@@ -5,20 +5,24 @@ test('轴锁有死区，斜向小抖动不抢占滚动，大位移才确定主�
   assert.equal(G.axis(18,4),'x');assert.equal(G.axis(3,-18),'y');
   assert.equal(G.axis(25,24),'x');
 });
-test('两页拖动实时停在手指位置，边缘不越界；释放不足回弹，明显拖动或快划才换页',()=>{
+test('只认横滑的区域允许斜着划，明显偏竖仍交还滚动',()=>{
+  assert.equal(G.axis(20,24,8,'x'),'x');assert.equal(G.axis(-9,10,8,'x'),'x');
+  assert.equal(G.axis(10,30,8,'x'),'y');assert.equal(G.axis(4,5,8,'x'),null);
+});
+test('两页拖动实时停在手指位置，边缘不越界；短触回弹，随手一划就换页，往回拉则取消',()=>{
   assert.equal(G.pageOffset(-90,0,390),-90);assert.equal(G.pageOffset(90,1,390),90);
   assert.equal(G.pageOffset(90,0,390),0);assert.equal(G.pageOffset(-600,0,390),-390);
-  assert.equal(G.destination(0,-60,0,390),0);assert.equal(G.destination(0,-120,0,390),1);
+  assert.equal(G.destination(0,-30,0,390),0);assert.equal(G.destination(0,-60,0,390),1);assert.equal(G.destination(0,-80,.4,390),0);
   assert.equal(G.destination(0,-32,-.6,390),1);assert.equal(G.destination(1,32,.6,390),0);
   assert.equal(G.destination(0,120,1,390),0);assert.equal(G.destination(1,-120,-1,390),1);
   assert.equal(G.destination(0,-200,-2,390,true),0);
 });
-test('主界面可配置更轻的翻页门槛，短距离快划也能过去；月历默认手感不变',()=>{
+test('主界面可配置更轻的翻页门槛，短距离快划也能过去；默认门槛同样随手可翻',()=>{
   const easy={minDistance:26,distanceRatio:.13,flickDistance:16,flickVelocity:.24};
   assert.equal(G.destination(0,-34,-.3,390,false,easy),1);
   assert.equal(G.destination(1,34,.3,390,false,easy),0);
   assert.equal(G.destination(0,-20,.1,390,false,easy),0);
-  assert.equal(G.destination(0,-34,-.3,390),0);
+  assert.equal(G.destination(0,-34,-.3,390),1);assert.equal(G.destination(0,-8,-.9,390),0);
 });
 function harness(t,options={}){
   const windowListeners=new Map(),surfaceListeners=new Map(),old=global.addEventListener,oldRemove=global.removeEventListener;
